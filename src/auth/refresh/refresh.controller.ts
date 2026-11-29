@@ -2,7 +2,10 @@ import { Controller, HttpCode, Post, Req, Res } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { RefreshService } from './refresh.service';
-import { buildRefreshCookieOptions } from '../../shared/security/cookie-options';
+import {
+  buildRefreshCookieOptions,
+  refreshCookiePath,
+} from '../../shared/security/cookie-options';
 
 // Endpoints públicos de refresco y cierre de sesión (A5 / opción c de la Parte B)
 @Controller('auth')
@@ -31,7 +34,8 @@ export class RefreshController {
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const refreshToken = (req.cookies?.rt as string) ?? '';
     this.refreshService.logout(refreshToken);
-    res.clearCookie('rt', { path: '/auth' });
+    // Mismo path con el que se emitio: si difiere, la cookie queda viva.
+    res.clearCookie('rt', { path: refreshCookiePath(this.config) });
     return { message: 'Sesion cerrada' };
   }
 }

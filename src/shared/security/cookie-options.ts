@@ -1,23 +1,49 @@
 import { ConfigService } from '@nestjs/config';
+import { CookieOptions } from 'express';
+import {
+  parseBoolean,
+  parseCookieDomain,
+  parseCookiePath,
+  parseSameSite,
+} from '../../config/server.config';
 
 // Opciones para la cookie del refresh token (opción c del plan Parte B).
 // HttpOnly: el JS del navegador no puede leerla, por lo que es inmune a robo por XSS.
-// sameSite/secure se configuran por entorno (en producción: none + true).
-export function buildRefreshCookieOptions(config: ConfigService) {
-  const sameSite = (config.get<string>('COOKIE_SAMESITE') ?? 'lax') as // acá se define lo permisiva que será la cookie (a que sitios se puede enviar) 
-    | 'lax'
-    | 'none'
-    | 'strict';
-  const secure = config.get<string>('COOKIE_SECURE') === 'true';
-  const ttl = config.get<string>('REFRESH_TOKEN_TTL') ?? '7d';
+// sameSite/secure se configuran por entorno
+// (proxy same-origin: lax + true; puertos separados en prueba: lax + false).
+export function buildRefreshCookieOptions(config: ConfigService): CookieOptions {
+  const sameSite = parseSameSite(config.get<string>('COOKIE_SAMESITE'));
+  const secure = parseBoolean(
+    config.get<string>('COOKIE_SECURE'),
+    'COOKIE_SECURE',
+    false,
+  );
 
-  return {
+  if (sameSite === 'none' && !secure) {
+    throw new Error("COOKIE_SECURE debe ser true cuando COOKIE_SAMESITE es 'none'.");
+  }
+
+  const ttl = config.get<string>('REFRESH_TOKEN_TTL') ?? '7d';
+  const domain = parseCookieDomain(config.get<string>('COOKIE_DOMAIN'));
+
+  const options: CookieOptions = {
     httpOnly: true,
     sameSite,
     secure,
-    path: '/auth',
+    path: refreshCookiePath(config),
     maxAge: parseTtlToMs(ttl),
   };
+
+  if (domain) {
+    options.domain = domain;
+  }
+
+  return options;
+}
+
+// Path con el que se emite y se borra la cookie: debe ser identico en logout.
+export function refreshCookiePath(config: ConfigService): string {
+  return parseCookiePath(config.get<string>('COOKIE_PATH'));
 }
 
 function parseTtlToMs(ttl: string): number {

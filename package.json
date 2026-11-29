@@ -5,6 +5,9 @@
   "author": "",
   "private": true,
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.22.3 <25"
+  },
   "scripts": {
     "build": "nest build",
     "start": "nest start",
@@ -53,5 +56,10 @@
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.5.4"
+  },
+  "overrides": {
+    "qs": "6.17.1",
+    "lodash": "4.18.1",
+    "multer": "2.5.0"
   }
 }

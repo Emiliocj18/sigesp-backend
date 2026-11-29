@@ -1,13 +1,19 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './shared/errors/http-exception.filter';
+import { parsePort, parseTrustProxy } from './config/server.config';
 
 // Punto de entrada de la aplicacion
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Detras de un proxy, Express debe leer X-Forwarded-For/Proto para conocer
+  // la IP real del cliente (throttler) y el protocolo (cookies Secure).
+  app.set('trust proxy', parseTrustProxy(process.env.TRUST_PROXY));
 
   // Permite un apagado controlado (SIGTERM/SIGINT) para cerrar los DataSources
   // de tenant sin fugas de conexiones durante un deploy/reciclado.
@@ -38,7 +44,10 @@ async function bootstrap() {
   // Formato estandarizado de errores en toda la aplicacion
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  await app.listen(3000);
-  console.log('SIGESP Management corriendo en http://localhost:3000');
+  const port = parsePort(process.env.PORT);
+
+  // Escucha en todas las interfaces para que el proxy o la red local lo alcancen.
+  await app.listen(port, '0.0.0.0');
+  console.log(`SIGESP Management escuchando en 0.0.0.0:${port}`);
 }
 bootstrap();
