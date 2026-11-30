@@ -11,6 +11,7 @@ import { LoginModule } from './tenant-connection/login/login.module';
 import { AppsSigespModule } from './tenant-connection/apps-sigesp/apps-sigesp.module';
 import { RefreshModule } from './auth/refresh/refresh.module';
 import { SessionModule } from './auth/session/session.module';
+import { HealthModule } from './health/health.module';
 
 // Modulo raiz de la aplicacion
 @Module({
@@ -28,6 +29,7 @@ import { SessionModule } from './auth/session/session.module';
     AppsSigespModule,
     RefreshModule,
     SessionModule,
+    HealthModule,
   ],
   providers: [
     // A2: aplica el guard de throttler a todas las rutas

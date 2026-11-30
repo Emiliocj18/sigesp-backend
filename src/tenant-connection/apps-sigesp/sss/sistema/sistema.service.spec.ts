@@ -86,6 +86,15 @@ describe('SistemaService', () => {
     expect(result[0].url).toBe('http://localhost:4202');
   });
 
+  it('acepta rutas relativas de raíz en SSO_MODULE_URLS', async () => {
+    service = await createService('BAN=/SigespERPv5/seguridad');
+    queryRunner.query.mockResolvedValue(sistemas);
+
+    const result = await service.getSistemas(user);
+
+    expect(result[0].url).toBe('/SigespERPv5/seguridad');
+  });
+
   it('B-T11 devuelve url null cuando el codsis no está en el mapa', async () => {
     service = await createService('SSS=http://localhost:4201');
     queryRunner.query.mockResolvedValue(sistemas);

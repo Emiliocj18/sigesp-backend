@@ -21,7 +21,10 @@ export function parseSsoModuleUrls(raw?: string): Map<string, string> {
     const code = separator > 0 ? value.slice(0, separator).trim().toUpperCase() : '';
     const url = separator > 0 ? value.slice(separator + 1).trim() : '';
 
-    if (!code || !/^https?:\/\/\S+$/i.test(url)) {
+    const isAbsolute = /^https?:\/\/\S+$/i.test(url);
+    const isRootRelative = url.startsWith('/') && !url.startsWith('//');
+
+    if (!code || (!isAbsolute && !isRootRelative)) {
       console.warn(`[SSO] Entrada de SSO_MODULE_URLS ignorada: "${value}"`);
       continue;
     }

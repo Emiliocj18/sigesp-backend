@@ -3,7 +3,7 @@
 // conservando los registros existentes. No crea un esquema public2 separado.
 //
 // Uso: node scripts/db-restructure.js
-// (lee la configuración desde .env o usa los valores por defecto)
+// Requiere DB_PASSWORD en .env o en el entorno.
 
 const fs = require('fs');
 const path = require('path');
@@ -18,11 +18,17 @@ if (fs.existsSync(envPath)) {
   }
 }
 
+const dbPassword = process.env.DB_PASSWORD;
+if (!dbPassword) {
+  console.error('DB_PASSWORD es obligatoria. Definela en .env o en el entorno.');
+  process.exit(1);
+}
+
 const config = {
   host: process.env.DB_HOST || '127.0.0.1',
   port: parseInt(process.env.DB_PORT ?? '5432', 10),
   user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || 'jesus1227',
+  password: dbPassword,
   database: process.env.DB_NAME || 'sigesp_db_manager',
 };
 
@@ -53,22 +59,16 @@ const statements = [
   `ALTER TABLE public.sigesp_admin DROP CONSTRAINT IF EXISTS AK_KEY_3_SIGESP_A;`,
   `ALTER TABLE public.sigesp_admin ADD CONSTRAINT AK_KEY_3_SIGESP_A UNIQUE (email);`,
 
-  // 5. sigesp_admin: fijar contraseña plana en registros existentes
-  `UPDATE public.sigesp_admin SET password = 'jesus1227' WHERE password IS DISTINCT FROM 'jesus1227';`,
-
-  // 6. sigesp_connections: agregar password
+  // 5. sigesp_connections: agregar password
   `ALTER TABLE public.sigesp_connections ADD COLUMN IF NOT EXISTS password VARCHAR(500);`,
 
-  // 7. sigesp_connections: agregar active
+  // 6. sigesp_connections: agregar active
   `ALTER TABLE public.sigesp_connections ADD COLUMN IF NOT EXISTS active INT2 DEFAULT 0;`,
 
-  // 8. sigesp_connections: indice por name
+  // 7. sigesp_connections: indice por name
   `CREATE INDEX IF NOT EXISTS idx_sigesp_connections_name ON public.sigesp_connections (name);`,
 
-  // 9. sigesp_connections: fijar password plano en registros existentes
-  `UPDATE public.sigesp_connections SET password = 'jesus1227' WHERE password IS DISTINCT FROM 'jesus1227';`,
-
-  // 10. funcion set_updated_at (corrige el DDL original: RETURN NEW + LANGUAGE)
+  // 8. funcion set_updated_at (corrige el DDL original: RETURN NEW + LANGUAGE)
   `CREATE OR REPLACE FUNCTION public.set_updated_at() RETURNS trigger AS $$
    BEGIN
      NEW.updated_at = now();
@@ -76,7 +76,7 @@ const statements = [
    END;
    $$ LANGUAGE plpgsql;`,
 
-  // 11. triggers updated_at en ambas tablas
+  // 9. triggers updated_at en ambas tablas
   `DROP TRIGGER IF EXISTS trg_sigesp_admin_updated_at ON public.sigesp_admin;`,
   `CREATE TRIGGER trg_sigesp_admin_updated_at BEFORE UPDATE ON public.sigesp_admin
      FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();`,
