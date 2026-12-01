@@ -50,6 +50,7 @@ export class LoginService {
         .addSelect('u.id_empresa', 'idEmpresa')
         .addSelect('u.id_personal', 'idPersonal')
         .addSelect('e.nomemp', 'nomemp')
+        .addSelect('e.titemp', 'titemp')
         .addSelect('p.nomper', 'nomper')
         .addSelect('p.apeper', 'apeper')
         .where('u.codusu = :username', { username: dto.username })
@@ -77,7 +78,7 @@ export class LoginService {
         username: row.codusu,
         tenantId: conn.connectionId,
         tenantName: conn.name,
-        empresaNombre: row.nomemp?.trim() || conn.name,
+        empresaNombre: row.titemp?.trim() || row.nomemp?.trim() || conn.name,
         idUsuario: row.idUsuario,
         idEmpresa: row.idEmpresa,
         idPersonal: row.idPersonal,

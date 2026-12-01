@@ -8,4 +8,8 @@ export class CfgEmpresa {
 
   @Column({ name: 'nomemp', type: 'varchar' })
   nomemp: string;
+
+  // Nombre corto/comercial de la empresa: es el que se muestra en la interfaz.
+  @Column({ name: 'titemp', type: 'varchar', nullable: true })
+  titemp: string | null;
 }
