@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { MenuModule } from './menu/menu.module';
 import { PerfilModule } from './perfil/perfil.module';
 import { SistemaModule } from './sistema/sistema.module';
 import { UsuarioModule } from './usuario/usuario.module';
@@ -7,6 +8,6 @@ import { UsuarioModule } from './usuario/usuario.module';
 // recurso = crear su carpeta (module · controller · service · spec · dto/) y
 // sumarla aquí. entities/ es común a todos los recursos del prefijo.
 @Module({
-  imports: [SistemaModule, UsuarioModule, PerfilModule],
+  imports: [SistemaModule, UsuarioModule, PerfilModule, MenuModule],
 })
 export class SssModule {}
