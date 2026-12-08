@@ -138,6 +138,18 @@ describe('SistemaService', () => {
     expect(sql).toContain('ORDER BY s.tipsis ASC, us.codsis ASC');
   });
 
+  it('A1 no referencia us.id_empresa: la empresa se toma de sss_usuario', async () => {
+    service = await createService();
+    queryRunner.query.mockResolvedValue([]);
+
+    await service.getSistemas(user);
+
+    const sql = queryRunner.query.mock.calls[0][1] as string;
+    expect(sql).not.toMatch(/us\.id_empresa/);
+    expect(sql).toContain('SELECT u.id_empresa');
+    expect(sql).toContain('u.id_usuario = us.id_usuario');
+  });
+
   it('normaliza la clave del mapa sin distinguir mayúsculas', async () => {
     service = await createService('ban=http://localhost:4202');
     queryRunner.query.mockResolvedValue(sistemas);

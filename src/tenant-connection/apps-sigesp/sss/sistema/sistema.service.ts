@@ -68,14 +68,33 @@ export class SistemaService implements OnModuleInit {
     if (user.idEmpresa == null) {
       throw new Error('El token no contiene el id de la empresa del usuario');
     }
+    // Consulta anterior: falla en SigespV5 porque sss_usuario_sistema no tiene
+    // id_empresa (su PK es (id_usuario, codsis)). Se conserva como referencia.
+    // const rows = await this.queryRunner.query<SistemaRow>(
+    //   user.tenantId,
+    //   `SELECT us.id_empresa, us.id_usuario, us.codsis,
+    //           s.nomsis, s.estsis, s.imgsis, s.accsis, s.tipsis
+    //    FROM sss_usuario_sistema us
+    //    INNER JOIN sss_sistema s ON s.codsis = us.codsis
+    //    INNER JOIN sss_usuario u ON u.id_empresa = us.id_empresa
+    //        AND u.id_usuario = us.id_usuario
+    //    WHERE u.codusu = $1
+    //      AND u.id_empresa = $2
+    //      AND s.estsis = '1'
+    //    ORDER BY s.tipsis ASC, us.codsis ASC`,
+    //   [user.username, user.idEmpresa],
+    // );
+
+    // SigespV5: sss_usuario_sistema se une solo por id_usuario y la empresa se
+    // toma de sss_usuario (codusu no es único entre empresas: idx_login es
+    // (id_empresa, codusu)).
     const rows = await this.queryRunner.query<SistemaRow>(
       user.tenantId,
-      `SELECT us.id_empresa, us.id_usuario, us.codsis,
+      `SELECT u.id_empresa, us.id_usuario, us.codsis,
               s.nomsis, s.estsis, s.imgsis, s.accsis, s.tipsis
        FROM sss_usuario_sistema us
        INNER JOIN sss_sistema s ON s.codsis = us.codsis
-       INNER JOIN sss_usuario u ON u.id_empresa = us.id_empresa
-           AND u.id_usuario = us.id_usuario
+       INNER JOIN sss_usuario u ON u.id_usuario = us.id_usuario
        WHERE u.codusu = $1
          AND u.id_empresa = $2
          AND s.estsis = '1'
