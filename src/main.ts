@@ -9,7 +9,7 @@ import { parsePort, parseTrustProxy } from './config/server.config';
 
 // Punto de entrada de la aplicacion
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule); // inicializa la app a partir de appmodule usando Express como adaptador http.
 
   // Detras de un proxy, Express debe leer X-Forwarded-For/Proto para conocer
   // la IP real del cliente (throttler) y el protocolo (cookies Secure).
