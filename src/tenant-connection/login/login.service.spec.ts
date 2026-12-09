@@ -49,7 +49,7 @@ describe('LoginService', () => {
       idPersonal: 1,
       codusu: 'u',
       pwdusu: 'h',
-      estusu: '1',
+      estusu: 1,
       nomemp: 'E',
       nomper: 'N',
       apeper: 'A',
@@ -81,7 +81,7 @@ describe('LoginService', () => {
       idPersonal: 1,
       codusu: 'u',
       pwdusu: 'h',
-      estusu: '1',
+      estusu: 1,
       nomemp: 'SIGESP, C.A.',
       titemp: 'SIGESP',
       nomper: 'N',
@@ -109,6 +109,20 @@ describe('LoginService', () => {
     await expect(service.login(dto)).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
+  it('login lanza UnauthorizedException si el usuario esta inactivo', async () => {
+    connectionService.getConnectionById.mockResolvedValue(conn);
+    datasourceService.getDataSource.mockResolvedValue(fakeDs);
+    queryBuilder.getRawOne.mockResolvedValue({
+      idPersonal: 1,
+      codusu: 'u',
+      pwdusu: 'h',
+      estusu: 0,
+    });
+
+    await expect(service.login(dto)).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(verifier.verify).not.toHaveBeenCalled();
+  });
+
   it('login lanza UnauthorizedException si la clave es invalida', async () => {
     connectionService.getConnectionById.mockResolvedValue(conn);
     datasourceService.getDataSource.mockResolvedValue(fakeDs);
@@ -116,7 +130,7 @@ describe('LoginService', () => {
       idPersonal: 1,
       codusu: 'u',
       pwdusu: 'h',
-      estusu: '1',
+      estusu: 1,
     });
     verifier.verify.mockResolvedValue(false);
 

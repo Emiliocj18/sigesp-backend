@@ -57,7 +57,7 @@ export class LoginService {
         .getRawOne();
 
       // (4) Usuario inexistente o inactivo
-      if (!row || row.estusu !== '1') {
+      if (!row || row.estusu !== 1) {
         throw new UnauthorizedException('Usuario no registrado');
       }
 

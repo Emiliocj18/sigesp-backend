@@ -17,8 +17,8 @@ export class SssUsuario {
   @Column({ name: 'pwdusu', type: 'text' })
   pwdusu: string;
 
-  @Column({ name: 'estusu', type: 'varchar' })
-  estusu: string;
+  @Column({ name: 'estusu', type: 'smallint' })
+  estusu: number;
 
   @Column({ name: 'id_empresa', type: 'int' })
   idEmpresa: number;
