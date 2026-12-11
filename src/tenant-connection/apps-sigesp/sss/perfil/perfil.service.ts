@@ -94,6 +94,7 @@ export class PerfilService {
               p.fotper AS "foto"
          FROM sss_usuario u
          LEFT JOIN sno_personal p ON p.id_personal = u.id_personal
+                                AND p.id_empresa = u.id_empresa
         WHERE u.codusu = $1
           AND u.id_empresa = $2`,
       [user.username, user.idEmpresa],
